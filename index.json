@@ -2,6 +2,47 @@
  "version": 1,
  "cells": [
   {
+   "slug": "zz-e2e-1797324747",
+   "brand": "ZZ",
+   "model": "E2E 1797324747",
+   "size": "AA",
+   "batt_type": 6,
+   "capacity_mah": 2000,
+   "note": "End-to-end test of MC3000 Monitor; the test deletes it again.",
+   "submitted_by": "jacquestot",
+   "photos": [
+    "photos/1.jpg"
+   ],
+   "programs": [
+    {
+     "file": "jacquestot--charge-0-5c.json",
+     "by": "jacquestot",
+     "name": "Charge 0.5C",
+     "note": "",
+     "program": {
+      "batt_type": 6,
+      "capacity": 2000,
+      "mode": 0,
+      "charge_current": 1000,
+      "discharge_current": 400,
+      "discharge_end_v": 900,
+      "charge_end_v": 1650,
+      "charge_end_current": 100,
+      "discharge_end_current": 200,
+      "cycle_count": 1,
+      "rest_min": 10,
+      "d_rest_min": 10,
+      "cycle_mode": 0,
+      "peak_sense_mv": 5,
+      "trickle_ma": 0,
+      "restart_v": 1350,
+      "cut_temp_c": 45,
+      "cut_time_min": 600
+     }
+    }
+   ]
+  },
+  {
    "slug": "zz-test-cell-please-ignore",
    "brand": "ZZ Test",
    "model": "cell please ignore",

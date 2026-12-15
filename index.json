@@ -1,46 +1,4 @@
 {
  "version": 1,
- "cells": [
-  {
-   "slug": "zz-test-cell-please-ignore",
-   "brand": "ZZ Test",
-   "model": "cell please ignore",
-   "size": "AA",
-   "batt_type": 6,
-   "capacity_mah": 2000,
-   "note": "End-to-end test of the automatic check.",
-   "submitted_by": "jacquestot",
-   "photos": [
-    "photos/1.jpg"
-   ],
-   "programs": [
-    {
-     "file": "jacquestot--charge.json",
-     "by": "jacquestot",
-     "name": "Charge 0.5C",
-     "note": "Normal charge.",
-     "program": {
-      "batt_type": 6,
-      "capacity": 2000,
-      "mode": 0,
-      "charge_current": 1000,
-      "discharge_current": 500,
-      "discharge_end_v": 900,
-      "charge_end_v": 1650,
-      "charge_end_current": 100,
-      "discharge_end_current": 250,
-      "cycle_count": 1,
-      "rest_min": 10,
-      "d_rest_min": 10,
-      "cycle_mode": 0,
-      "peak_sense_mv": 5,
-      "trickle_ma": 0,
-      "restart_v": 1350,
-      "cut_temp_c": 45,
-      "cut_time_min": 600
-     }
-    }
-   ]
-  }
- ]
+ "cells": []
 }

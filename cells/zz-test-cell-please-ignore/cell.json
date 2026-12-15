@@ -1,9 +1,0 @@
-{
- "brand": "ZZ Test",
- "model": "cell please ignore",
- "size": "AA",
- "batt_type": 6,
- "capacity_mah": 2000,
- "note": "End-to-end test of the automatic check.",
- "submitted_by": "jacquestot"
-}

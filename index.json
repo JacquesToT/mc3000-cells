@@ -15,6 +15,32 @@
    ],
    "programs": [
     {
+     "file": "jacquestot--capacity-test.json",
+     "by": "jacquestot",
+     "name": "Capacity test",
+     "note": "",
+     "program": {
+      "batt_type": 6,
+      "capacity": 2000,
+      "mode": 4,
+      "charge_current": 1000,
+      "discharge_current": 400,
+      "discharge_end_v": 900,
+      "charge_end_v": 1650,
+      "charge_end_current": 100,
+      "discharge_end_current": 200,
+      "cycle_count": 1,
+      "rest_min": 10,
+      "d_rest_min": 10,
+      "cycle_mode": 0,
+      "peak_sense_mv": 5,
+      "trickle_ma": 0,
+      "restart_v": 1350,
+      "cut_temp_c": 45,
+      "cut_time_min": 600
+     }
+    },
+    {
      "file": "jacquestot--charge-0-5c.json",
      "by": "jacquestot",
      "name": "Charge 0.5C",

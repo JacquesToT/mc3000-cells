@@ -20,10 +20,12 @@ permissions:
   contents: write
   pull-requests: write
 
-# One at a time, in order; queue: max keeps every waiting run instead of only the newest.
+# One run at a time per pull request. Different pull requests may run side by side: the
+# merge itself is atomic, a conflict is reported, and build_index.py skips a cell that two
+# merges left incomplete.
 concurrency:
-  group: submit
-  queue: max
+  group: submit-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
   check:

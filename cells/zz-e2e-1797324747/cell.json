@@ -1,0 +1,9 @@
+{
+  "brand": "ZZ",
+  "model": "E2E 1797324747",
+  "size": "AA",
+  "batt_type": 6,
+  "capacity_mah": 2000,
+  "note": "End-to-end test of MC3000 Monitor; the test deletes it again.",
+  "submitted_by": "jacquestot"
+}

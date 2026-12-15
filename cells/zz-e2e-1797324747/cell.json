@@ -4,6 +4,6 @@
   "size": "AA",
   "batt_type": 6,
   "capacity_mah": 2000,
-  "note": "End-to-end test of MC3000 Monitor; the test deletes it again.",
+  "note": "Changed by the end-to-end test.",
   "submitted_by": "jacquestot"
 }

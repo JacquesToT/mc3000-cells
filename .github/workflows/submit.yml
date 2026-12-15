@@ -1,0 +1,189 @@
+# Checks a pull request that adds or changes one cell, and merges it when it passes.
+#
+# This runs with write access on pull requests from anyone, so:
+# - Only main is checked out. The pull request is fetched as git objects and read by
+#   tools/validate.py from main; it is never checked out, imported or run.
+# - Values from the pull request reach the shell only through environment variables,
+#   never through ${{ }} inside a run: block.
+# - Actions are pinned to a commit SHA.
+# - The merge only goes through if the pull request head is still the commit that was
+#   checked (--match-head-commit).
+# A pull request that changes anything outside cells/ is left for the maintainer.
+name: Check submission
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One at a time, in order; queue: max keeps every waiting run instead of only the newest.
+concurrency:
+  group: submit
+  queue: max
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+    steps:
+      - name: Check out main (never the pull request)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check, then merge or close
+        id: check
+        working-directory: base
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          comment="$RUNNER_TEMP/comment.md"
+          result="$RUNNER_TEMP/result.txt"
+
+          reject() {  # reasons on stdin, one "REJECTED: ..." line each
+            {
+              echo "The automatic check did not accept this pull request:"
+              echo
+              echo '```text'
+              cat
+              echo '```'
+            } > "$comment"
+            gh pr comment "$PR_NUMBER" --repo "$repo" --body-file "$comment"
+            gh pr close "$PR_NUMBER" --repo "$repo"
+          }
+
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ || ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unexpected event data"
+            exit 1
+          fi
+
+          # Is this run still about the current state of the pull request?
+          IFS=$'\t' read -r state head base_ref < <(gh pr view "$PR_NUMBER" --repo "$repo" \
+            --json state,headRefOid,baseRefName --jq '[.state, .headRefOid, .baseRefName] | @tsv')
+          if [[ "$state" != OPEN || "$head" != "$HEAD_SHA" || "$base_ref" != main ]]; then
+            echo "::notice::Pull request is closed, retargeted or has newer commits; nothing to do here."
+            exit 0
+          fi
+
+          # The pull request as git objects only: no checkout, nothing from it runs.
+          base_sha=$(git rev-parse --verify 'HEAD^{commit}')
+          git -c fetch.fsckObjects=true fetch --quiet --no-tags --no-recurse-submodules \
+            origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/head"
+          if ! git cat-file -e "${HEAD_SHA}^{commit}"; then
+            echo "::notice::Commit $HEAD_SHA is gone from the pull request; a newer run checks it."
+            exit 0
+          fi
+
+          set +e
+          python3 -I tools/validate.py --repo=. --base="$base_sha" --head="$HEAD_SHA" \
+            --author="$PR_AUTHOR" > "$result"
+          code=$?
+          set -e
+          cat "$result"
+
+          case "$code" in
+            0 | 1) ;;
+            2)
+              {
+                echo "This pull request changes files outside \`cells/\`, so it is not checked or merged automatically. The maintainer will look at it."
+                echo
+                echo '```text'
+                cat "$result"
+                echo '```'
+              } > "$comment"
+              gh pr comment "$PR_NUMBER" --repo "$repo" --body-file "$comment"
+              exit 0
+              ;;
+            *)
+              echo "::error::validate.py failed (exit $code); the pull request is left alone"
+              exit 1
+              ;;
+          esac
+
+          # At most 10 pull requests by the same author in 24 hours, this one included.
+          if [[ "$code" == 0 ]]; then
+            recent=$(gh pr list --repo "$repo" --author "$PR_AUTHOR" --state all --limit 100 \
+              --json createdAt --jq '[.[] | select((.createdAt | fromdateiso8601) > (now - 86400))] | length')
+            if [[ ! "$recent" =~ ^[0-9]+$ ]]; then
+              echo "::error::Could not count recent pull requests"
+              exit 1
+            fi
+            if (( recent > 10 )); then
+              echo "REJECTED: Limit reached: at most 10 submissions in 24 hours. Try again tomorrow." >> "$result"
+              code=1
+            fi
+          fi
+
+          if [[ "$code" == 1 ]]; then
+            if ! grep -q '^REJECTED: ' "$result"; then
+              echo "::error::Rejected without a reason"
+              exit 1
+            fi
+            grep '^REJECTED: ' "$result" | reject
+            exit 0
+          fi
+
+          # Accepted: merge exactly the commit that was checked.
+          if ! gh pr merge "$PR_NUMBER" --repo "$repo" --squash --match-head-commit "$HEAD_SHA" \
+            --subject "Cell database: pull request #$PR_NUMBER" --body "Checked by tools/validate.py."; then
+            IFS=$'\t' read -r now_head mergeable < <(gh pr view "$PR_NUMBER" --repo "$repo" \
+              --json headRefOid,mergeable --jq '[.headRefOid, .mergeable] | @tsv')
+            if [[ "$now_head" != "$HEAD_SHA" ]]; then
+              echo "::notice::Pull request has newer commits; a newer run checks them."
+              exit 0
+            fi
+            if [[ "$mergeable" == CONFLICTING ]]; then
+              echo "REJECTED: The pull request conflicts with main. Update your copy and submit again." | reject
+              exit 0
+            fi
+            echo "::error::Merge failed; the pull request is left open"
+            exit 1
+          fi
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out main after the merge
+        if: steps.check.outputs.merged == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: work
+
+      - name: Update index.json
+        if: steps.check.outputs.merged == 'true'
+        working-directory: work
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # build_index.py from the checkout made before the merge.
+            python3 -I ../base/tools/build_index.py --repo .
+            git add index.json
+            if git diff --cached --quiet; then
+              echo "index.json is up to date"
+              exit 0
+            fi
+            git commit --quiet -m "Update index.json"
+            if git push --quiet origin HEAD:main; then
+              exit 0
+            fi
+            echo "::warning::Push failed (attempt $attempt); trying again on the newest main"
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+          done
+          echo "::error::Could not push index.json"
+          exit 1

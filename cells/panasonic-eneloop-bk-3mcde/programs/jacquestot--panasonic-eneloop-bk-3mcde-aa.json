@@ -1,0 +1,24 @@
+{
+  "name": "Panasonic eneloop BK-3MCDE (AA)",
+  "note": "The image is a screenshot of charger software, not a cell photo, so no label was read; values come from the slot name and the 0.95A/-0.38A program shown (the 1900 mAh minimum capacity is assumed from the BK-3MCDE model). The prompt 'Put 18650 LiIon charge in the ticked slots' does not match these En",
+  "program": {
+    "batt_type": 6,
+    "capacity": 2000,
+    "mode": 0,
+    "charge_current": 950,
+    "discharge_current": 380,
+    "discharge_end_v": 900,
+    "charge_end_v": 1650,
+    "charge_end_current": 90,
+    "discharge_end_current": 190,
+    "cycle_count": 1,
+    "rest_min": 10,
+    "d_rest_min": 10,
+    "cycle_mode": 0,
+    "peak_sense_mv": 5,
+    "trickle_ma": 0,
+    "restart_v": 1350,
+    "cut_temp_c": 45,
+    "cut_time_min": 600
+  }
+}

@@ -41,6 +41,49 @@
      }
     }
    ]
+  },
+  {
+   "slug": "panasonic-eneloop-bk-4mcde",
+   "brand": "Panasonic",
+   "model": "eneloop BK-4MCDE",
+   "size": "AAA",
+   "batt_type": 6,
+   "capacity_mah": 800,
+   "note": "",
+   "submitted_by": "jacquestot",
+   "photos": [
+    "photos/1.jpg",
+    "photos/2.jpg",
+    "photos/3.jpg"
+   ],
+   "programs": [
+    {
+     "file": "jacquestot--charge-0-4-a.json",
+     "by": "jacquestot",
+     "name": "Charge 0.4 A",
+     "note": "The photos consistently show a Panasonic eneloop 'Ready to use' Ni-MH AAA (HR03) cell, 1.2 V, min. 800 mAh, model BK-4MCDE, made in Japan. No charge current or cut-off voltages are printed, so currents are set to 0.5C (400 mA) for charge and 0.2C (160 mA) for discharge, and the cut-off voltages are",
+     "program": {
+      "batt_type": 6,
+      "capacity": 800,
+      "mode": 0,
+      "charge_current": 400,
+      "discharge_current": 160,
+      "discharge_end_v": 900,
+      "charge_end_v": 1650,
+      "charge_end_current": 40,
+      "discharge_end_current": 80,
+      "cycle_count": 1,
+      "rest_min": 10,
+      "d_rest_min": 10,
+      "cycle_mode": 0,
+      "peak_sense_mv": 5,
+      "trickle_ma": 0,
+      "restart_v": 1350,
+      "cut_temp_c": 45,
+      "cut_time_min": 600
+     }
+    }
+   ]
   }
  ]
 }
